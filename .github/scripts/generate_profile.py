@@ -1,5 +1,6 @@
 """Generate self-hosted SVG artwork from public GitHub data; standard library only."""
 import argparse
+import datetime
 import html
 import json
 import math
@@ -32,7 +33,7 @@ def fetch():
     query = '''query($login:String!) { user(login:$login) {
       followers { totalCount }
       contributionsCollection { contributionCalendar {
-        totalContributions weeks { contributionDays { date contributionCount } }
+        totalContributions weeks { contributionDays { date contributionCount contributionLevel } }
       } }
     } }'''
     user = api('graphql', {'query': query, 'variables': {'login': USER}})['data']['user']
@@ -164,6 +165,71 @@ def city(data):
                f'{total} contributions across {active} active days in the last 26 weeks. Busiest day: {peak}. Each building represents real daily GitHub activity.')
 
 
+def heatmap(data):
+    # Reference-style GitHub contribution grid. Dates decide rows, not response order.
+    calendar = data['user']['contributionsCollection']['contributionCalendar']
+    all_weeks = calendar['weeks']
+    shown_weeks = all_weeks[-53:]
+    days = sorted((d for week in all_weeks for d in week['contributionDays']), key=lambda d: d['date'])
+    by_date = {d['date']: d['contributionCount'] for d in days}
+    longest = run = 0
+    previous = None
+    for day in days:
+        date = datetime.date.fromisoformat(day['date'])
+        if day['contributionCount']:
+            run = run + 1 if previous and (date - previous).days == 1 else 1
+            longest = max(longest, run)
+            previous = date
+        else:
+            run, previous = 0, None
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    cursor = today if by_date.get(today.isoformat(), 0) else today - datetime.timedelta(days=1)
+    current = 0
+    while by_date.get(cursor.isoformat(), 0):
+        current += 1
+        cursor -= datetime.timedelta(days=1)
+    best = max((d['contributionCount'] for d in days), default=0)
+    colors = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+    levels = {'NONE': 0, 'FIRST_QUARTILE': 1, 'SECOND_QUARTILE': 2,
+              'THIRD_QUARTILE': 3, 'FOURTH_QUARTILE': 4}
+    width = 38 + len(shown_weeks) * 15 - 3 + 20
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="176" viewBox="0 0 {width} 176" role="img" aria-labelledby="t d">',
+           '<title id="t">GitHub contribution heatmap</title>',
+           '<desc id="d">Real GitHub contribution activity over the last year.</desc>',
+           f'<rect width="{width}" height="176" fill="#010409"/>']
+    for label, row in [('Mon',1), ('Wed',3), ('Fri',5)]:
+        out.append(text(30, 26 + row*15 + 9.5, label, 10, '#8b949e', 400, True, 'text-anchor="end"'))
+    last_month = None
+    last_label = -9
+    for i, week in enumerate(shown_weeks):
+        wd = week['contributionDays']
+        if not wd:
+            continue
+        month = datetime.date.fromisoformat(wd[-1]['date']).month
+        if month != last_month and i - last_label >= 3:
+            out.append(text(38+i*15, 17, datetime.date.fromisoformat(wd[-1]['date']).strftime('%b'), 10, '#8b949e', 400, True))
+            last_label = i
+        last_month = month
+        # Animated in-place; fully visible in renderers without animation support.
+        out.append(f'<g><animate attributeName="opacity" from="0.25" to="1" begin="{.05+i*.013:.3f}s" dur=".4s" fill="freeze"/>')
+        for day in wd:
+            dt = datetime.date.fromisoformat(day['date'])
+            row = (dt.weekday()+1)%7
+            count = day['contributionCount']
+            level = levels.get(day.get('contributionLevel'), 0 if count == 0 else min(4, 1 + (count>=3) + (count>=6) + (count>=10)))
+            out.append(f'<rect x="{38+i*15}" y="{26+row*15}" width="12" height="12" rx="2.5" fill="{colors[level]}"><title>{dt}: {count} contributions</title></rect>')
+        out.append('</g>')
+    total = calendar['totalContributions']
+    out.append(text(38, 162, f"{total:,} contributions in the last year  ·  longest streak {longest}d  ·  current streak {current}d  ·  best day {best}", 10, '#8b949e', 400, True))
+    # The original reference's concise Less / More scale.
+    out.append(text(width-143, 162, 'Less', 10, '#8b949e', 400, True))
+    for i, color in enumerate(colors):
+        out.append(f'<rect x="{width-110+i*13}" y="153" width="9" height="9" rx="2" fill="{color}"/>')
+    out.append(text(width-38, 162, 'More', 10, '#8b949e', 400, True))
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
 def languages(data):
     values = sorted(data['languages'].items(), key=lambda x: x[1], reverse=True)
     total = sum(v for _, v in values)
@@ -227,7 +293,7 @@ def project_card(project):
 
 def render(data):
     OUT.mkdir(exist_ok=True)
-    files = {'header.svg': hero(data), 'contribution-city.svg': city(data), 'languages.svg': languages(data)}
+    files = {'header.svg': hero(data), 'contribution-city.svg': city(data), 'contribution-heatmap.svg': heatmap(data), 'languages.svg': languages(data)}
     files.update({f'project-{p[0]}.svg': project_card(p) for p in PROJECTS})
     for name, value in files.items():
         (OUT / name).write_text(value + '\n', encoding='utf-8')

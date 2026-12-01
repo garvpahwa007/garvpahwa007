@@ -1,0 +1,39 @@
+name: Refresh Git koi
+
+on:
+  schedule:
+    - cron: '20 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/koi.yml'
+
+permissions:
+  contents: write
+
+# Share the existing artwork workflow's lock so their commits do not collide.
+concurrency:
+  group: profile-artwork
+  cancel-in-progress: false
+
+jobs:
+  koi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Render this account's koi
+        uses: yalongwastaken/git-koi@7305e9b1fadee6f43d3b4fa543a25d4cde79856e # v1.0.2
+        with:
+          body: white
+          output-dir: koi
+      - name: Commit the animation
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add koi/koi.gif
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh Git koi'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
