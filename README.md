@@ -8,7 +8,14 @@
 
 <h3><code>garvpahwa007@github ~ $ ./koi --swim</code></h3>
 
-<img src="./koi/koi.gif" alt="My animated GitHub koi" width="256" />
+<img src="https://raw.githubusercontent.com/sanjayxrdev/sanjayxrdev/main/koi/koi.gif" alt="The reference profile’s animated koi, displayed as decorative artwork" width="256" />
+<br><sub>Reference koi from sanjayxrdev; it reflects the original account, not mine.</sub>
+
+<br><br>
+
+<h3><code>garvpahwa007@github ~ $ ./activity-overview</code></h3>
+
+<img src="./assets/activity-overview.svg" alt="My contribution activity split across commits, issues, pull requests and code reviews" width="860" />
 
 <br><br>
 
@@ -38,4 +45,4 @@
 </div>
 
 <!-- The heatmap and city use public GitHub contribution data and refresh with
-     .github/workflows/profile.yml. Git-koi refreshes with koi.yml. -->
+     .github/workflows/profile.yml. The koi is the reference account’s artwork. -->

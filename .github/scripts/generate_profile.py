@@ -32,9 +32,13 @@ def api(path, payload=None):
 def fetch():
     query = '''query($login:String!) { user(login:$login) {
       followers { totalCount }
-      contributionsCollection { contributionCalendar {
-        totalContributions weeks { contributionDays { date contributionCount contributionLevel } }
-      } }
+      contributionsCollection {
+        totalCommitContributions totalIssueContributions
+        totalPullRequestContributions totalPullRequestReviewContributions
+        contributionCalendar {
+          totalContributions weeks { contributionDays { date contributionCount contributionLevel } }
+        }
+      }
     } }'''
     user = api('graphql', {'query': query, 'variables': {'login': USER}})['data']['user']
     repos, page = [], 1
@@ -230,6 +234,47 @@ def heatmap(data):
     return '\n'.join(out)
 
 
+def activity_overview(data):
+    collection = data['user']['contributionsCollection']
+    keys = ['totalPullRequestReviewContributions', 'totalIssueContributions',
+            'totalPullRequestContributions', 'totalCommitContributions']
+    labels = ['Code review', 'Issues', 'Pull requests', 'Commits']
+    available = all(key in collection and isinstance(collection[key], int) for key in keys)
+    counts = [collection[k] for k in keys] if available else []
+    total = sum(counts)
+    percentages = [c * 100 / total for c in counts] if total else [0] * 4
+    cx, cy, radius_x, radius_y = 480, 250, 200, 155
+    b = '<rect width="960" height="500" fill="#0d1117" rx="10"/><rect x="1" y="1" width="958" height="498" rx="10" fill="none" stroke="#30363d"/>'
+    b += '<path d="M480 95V405M280 250H680" stroke="#3fb950" stroke-width="4" stroke-linecap="round"/>'
+    color = '#9da5b1'
+    b += text(480, 69, labels[0], 25, color, 400, extra='text-anchor="middle"')
+    b += text(734, 253, labels[1], 25, color, 400, extra='text-anchor="start"')
+    b += text(480, 452, labels[2], 25, color, 400, extra='text-anchor="middle"')
+    b += text(226, 253, labels[3], 25, color, 400, extra='text-anchor="end"')
+    if available and total:
+        # Percentages are shares of the four types, not the heatmap's total;
+        # repository creations and other types are not included.
+        top, right, bottom, left = (p/100 for p in percentages)
+        coords = [(cx,cy-radius_y*top), (cx+radius_x*right,cy),
+                  (cx,cy+radius_y*bottom), (cx-radius_x*left,cy)]
+        points = ' '.join(f'{x:.2f},{y:.2f}' for x,y in coords)
+        b += f'<polygon points="{points}" fill="#3fb950" fill-opacity=".25" stroke="#3fb950" stroke-width="4"/>'
+        for (x,y), count in zip(coords,counts):
+            if count:
+                b += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="7" fill="#f0fff4" stroke="#3fb950" stroke-width="4"/>'
+        positions = [(480,39,'middle'),(734,222,'start'),(480,480,'middle'),(226,222,'end')]
+        for percent,(x,y,anchor) in zip(percentages,positions):
+            if percent:
+                b += text(x,y,f'{percent:.0f}%',23,color,400,extra=f'text-anchor="{anchor}"')
+        description = ', '.join(f'{label}: {count} ({p:.1f}%)' for label,count,p in zip(labels,counts,percentages))
+    else:
+        message = 'Waiting for GitHub Actions to fetch activity' if not available else 'No contributions in these four categories yet'
+        b += '<rect x="300" y="226" width="360" height="48" rx="7" fill="#0d1117" stroke="#30363d"/>'
+        b += text(480, 256, message, 14, color, 500, extra='text-anchor="middle"')
+        description = message
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d"><title id="t">Contribution activity overview</title><desc id="d">{html.escape(description)}</desc>{b}</svg>'
+
+
 def languages(data):
     values = sorted(data['languages'].items(), key=lambda x: x[1], reverse=True)
     total = sum(v for _, v in values)
@@ -293,7 +338,7 @@ def project_card(project):
 
 def render(data):
     OUT.mkdir(exist_ok=True)
-    files = {'header.svg': hero(data), 'contribution-city.svg': city(data), 'contribution-heatmap.svg': heatmap(data), 'languages.svg': languages(data)}
+    files = {'header.svg': hero(data), 'contribution-city.svg': city(data), 'contribution-heatmap.svg': heatmap(data), 'activity-overview.svg': activity_overview(data), 'languages.svg': languages(data)}
     files.update({f'project-{p[0]}.svg': project_card(p) for p in PROJECTS})
     for name, value in files.items():
         (OUT / name).write_text(value + '\n', encoding='utf-8')
