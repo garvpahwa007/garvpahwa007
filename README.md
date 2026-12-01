@@ -1,28 +1,36 @@
 <p align="center">
-  <img src="./assets/header.svg" width="100%" alt="Garv Pahwa — Code. Build. Take flight. Computer science student exploring robotics, drones, and autonomous systems." />
+  <img src="./assets/header.svg" width="100%" alt="Garv Pahwa — software, robotics and systems. GitHub profile statistics." />
 </p>
 
 <p align="center">
-  <a href="mailto:garv.pahwa007@gmail.com">Let's connect ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/garvpahwa007?tab=repositories">Explore my repositories</a>
-  &nbsp; · &nbsp;
-  Dehradun, India
+  <a href="mailto:garv.pahwa007@gmail.com">CONTACT</a> &nbsp; / &nbsp;
+  <a href="https://github.com/garvpahwa007?tab=repositories">REPOSITORIES</a> &nbsp; / &nbsp;
+  DEHRADUN, INDIA
 </p>
 
-I'm **Garv**, a computer science student at **DIT University** and a hands-on builder. I enjoy connecting software with the physical world: learning how robots move, how drones fly, and how an idea becomes a working prototype.
+### `01 / ABOUT.ME`
 
-Currently sharpening my **C and Python programming** and exploring **robotics, drone technology, and mechanical design**.
+I'm **Garv**, a computer science student at **DIT University** and a hands-on builder interested in the space between software and the physical world. I'm sharpening my **C and Python** skills while exploring **robotics, drone technology, autonomous systems, and mechanical design**.
+
+> Learn the fundamentals. Build the prototype. Iterate.
 
 <p align="center">
-  <img src="./assets/contribution-city.svg" width="100%" alt="A 3D city built from my real GitHub contributions over the last 26 weeks. Each building represents one day's activity." />
+  <img src="./assets/system-pulse.gif" width="100%" alt="Animated decorative system pulse and circuit visualization." />
 </p>
+
+### `02 / CONTRIBUTION.CITY`
 
 <p align="center">
-  <img src="./assets/languages.svg" width="100%" alt="My public repository language breakdown, excluding this profile repository." />
+  <img src="./assets/contribution-city.svg" width="100%" alt="A 3D city of real GitHub contributions over the last 26 weeks. Each tile represents one day; taller buildings represent more contributions." />
 </p>
 
-### Selected work
+### `03 / STACK.SCAN`
+
+<p align="center">
+  <img src="./assets/languages.svg" width="100%" alt="Breakdown of public repository source languages, excluding this profile repository." />
+</p>
+
+### `04 / SELECTED.PROJECTS`
 
 <p align="center">
   <a href="https://github.com/garvpahwa007/C-Programs"><img src="./assets/project-c-programs.svg" width="49%" alt="C-Programs — terminal games, calculators, and C fundamentals. Open repository." /></a>
@@ -32,8 +40,8 @@ Currently sharpening my **C and Python programming** and exploring **robotics, d
   <a href="https://github.com/Ranjit-Dit/Progress-Meter"><img src="./assets/project-progress-meter.svg" width="49%" alt="Progress-Meter — a collaborative progress-tracking project for SIH 2026. Open repository." /></a>
 </p>
 
-<p align="center"><sub>Building, learning, and shipping one project at a time.</sub></p>
+<p align="center"><sub>BUILD → TEST → LEARN → REPEAT</sub></p>
 
-<!-- Artwork is generated from public GitHub data by .github/scripts/generate_profile.py.
-     Stats refresh daily with GitHub Actions. The city shows the last 26 weeks;
-     the header shows GitHub's rolling-year contribution total. -->
+<!-- Self-hosted artwork is generated from public GitHub data by
+     .github/scripts/generate_profile.py and refreshed daily by GitHub Actions.
+     The system-pulse GIF is decorative; it does not represent live telemetry. -->

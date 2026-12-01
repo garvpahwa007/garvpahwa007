@@ -80,34 +80,36 @@ def chip(x, y, label, color=MINT):
 
 def hero(data):
     u, repos = data['user'], data['repos']
-    b = '<path d="M560 1V268M600 1V268M640 1V268M680 1V268M720 1V268M760 1V268M800 1V268M840 1V268M880 1V268M920 1V268M560 28H959M560 68H959M560 108H959M560 148H959M560 188H959M560 228H959" stroke="#183340" opacity=".32"/>'
-    b += '<ellipse cx="758" cy="132" rx="205" ry="155" fill="url(#aura)"/>'
-    b += '<circle cx="37" cy="36" r="4" fill="#52f5bf"><animate attributeName="opacity" values="1;.3;1" dur="3s" repeatCount="indefinite"/></circle>'
-    b += text(50, 41, "@garvpahwa007  /  BUILDER'S LOG", 12, MINT, 500, True)
-    b += text(32, 112, 'Garv Pahwa', 58, WHITE, 700)
-    b += text(35, 149, 'Code. Build. Take flight.', 23, CYAN, 500)
-    b += text(35, 182, 'Computer science student exploring robotics,', 16, MUTED)
-    b += text(35, 206, 'drones, and the systems that make things move.', 16, MUTED)
-    x = 35
-    for label, color in [('C / PYTHON', CYAN), ('ROBOTICS', MINT), ('DRONES', PURPLE), ('CAD', CYAN)]:
-        shape, width = chip(x, 224, label, color)
+    b = '<path d="M0 42H960M0 294H960" stroke="#1a3948"/>'
+    b += '<circle cx="35" cy="23" r="4" fill="#52f5bf"/>'
+    b += text(48, 27, 'GP / SYSTEM PROFILE', 11, MINT, 600, True)
+    b += text(925, 27, 'BUILD  •  EXPERIMENT  •  LEARN', 10, MUTED, 400, True, 'text-anchor="end"')
+    b += text(34, 104, 'GARV PAHWA', 49, WHITE, 700, True)
+    b += text(36, 139, 'SOFTWARE  /  ROBOTICS  /  SYSTEMS', 15, CYAN, 600, True)
+    b += text(36, 171, 'Computer science student building at the intersection', 15, MUTED)
+    b += text(36, 194, 'of code, machines and mechanical design.', 15, MUTED)
+    x = 36
+    for label, color in [('C', CYAN), ('PYTHON', MINT), ('ROBOTICS', PURPLE), ('CAD', CYAN)]:
+        shape, width = chip(x, 221, label, color)
         b += shape
         x += width + 8
-    b += '<g fill="none" stroke="#22535c"><ellipse cx="762" cy="141" rx="148" ry="81" stroke-dasharray="3 8"/><ellipse cx="762" cy="141" rx="123" ry="64"/><path d="M598 141h34m260 0h34M762 47v20m0 149v20"/></g>'
-    b += '<g fill="none" stroke="#52f5bf" stroke-width="3" stroke-linejoin="round"><path d="M735 123L679 93m108 30l56-30m-108 64l-56 30m108-30l56 30" stroke-width="12" stroke="#183d49"/><path d="M735 123L679 93m108 30l56-30m-108 64l-56 30m108-30l56 30"/>'
-    for x, y in [(676, 91), (846, 91), (676, 189), (846, 189)]:
-        b += f'<ellipse cx="{x}" cy="{y}" rx="43" ry="16" fill="#0b2631" stroke="#31726f"/><ellipse cx="{x}" cy="{y}" rx="33" ry="9" stroke="#52f5bf" stroke-dasharray="40 12"><animate attributeName="stroke-dashoffset" from="0" to="104" dur="2s" repeatCount="indefinite"/></ellipse><circle cx="{x}" cy="{y}" r="4" fill="#55cfff" stroke="none"/>'
-    b += '<path d="M738 114h46l15 28-15 27h-46l-15-27z" fill="#102d3a"/><path d="M748 126h27l9 16-9 15h-27l-9-15z" fill="#133f48" stroke="#55cfff"/><circle cx="762" cy="142" r="5" fill="#52f5bf" stroke="none"/></g>'
-    b += text(698, 246, 'IDEAS → PROTOTYPES', 11, MUTED, 400, True)
-    b += '<path d="M1 270H959" stroke="#203744"/>'
+    # Decorative circuit-board schematic; intentionally not a drone.
+    b += '<g fill="none" stroke="#214653" stroke-width="1"><path d="M630 42v252M690 42v252M750 42v252M810 42v252M870 42v252M930 42v252M600 72h360M600 112h360M600 152h360M600 192h360M600 232h360M600 272h360" opacity=".4"/><circle cx="775" cy="168" r="95"/><circle cx="775" cy="168" r="76" stroke-dasharray="3 8"/><path d="M680 168h-65l-18-18h-27M870 168h42l18-18h30M775 73V55M775 263v25"/></g>'
+    b += '<rect x="727" y="120" width="96" height="96" rx="12" fill="#0b2330" stroke="#52f5bf" stroke-width="2"/>'
+    b += '<rect x="739" y="132" width="72" height="72" rx="6" fill="#102e3b" stroke="#55cfff"/>'
+    b += text(775, 172, '</>', 24, MINT, 700, True, 'text-anchor="middle"')
+    b += text(775, 190, 'GP.01', 9, CYAN, 500, True, 'text-anchor="middle"')
+    for i in range(4):
+        off = 744 + i * 20
+        b += f'<path d="M{off} 110v10M{off} 216v10M717 {off-624}h10M823 {off-624}h10" stroke="#55cfff" stroke-width="2"/>'
     values = [(len(repos), 'PUBLIC REPOS', CYAN), (sum(r['stargazers_count'] for r in repos), 'REPO STARS', PURPLE), (u['contributionsCollection']['contributionCalendar']['totalContributions'], 'CONTRIBUTIONS / YEAR', MINT), (u['followers']['totalCount'], 'FOLLOWERS', CYAN)]
     for i, (value, label, color) in enumerate(values):
         x = 34 + i * 238
         if i:
-            b += f'<path d="M{x-18} 288V329" stroke="#203744"/>'
-        b += text(x, 315, f'{value:,}', 30, color, 650)
-        b += text(x, 337, label, 10, MUTED, 500, True)
-    return svg(960, 356, 'Garv Pahwa — Code. Build. Take flight.', b,
+            b += f'<path d="M{x-18} 310V351" stroke="#203744"/>'
+        b += text(x, 333, f'{value:,}', 28, color, 650, True)
+        b += text(x, 354, label, 10, MUTED, 500, True)
+    return svg(960, 375, 'Garv Pahwa — software, robotics and systems', b,
                '; '.join(f'{value} {label.lower()}' for value, label, _ in values))
 
 
@@ -118,35 +120,38 @@ def city(data):
     total = sum(d['contributionCount'] for d in days)
     active = sum(d['contributionCount'] > 0 for d in days)
     peak = max((d['contributionCount'] for d in days), default=0)
-    b = text(32, 43, "The city I'm building", 27, WHITE, 650)
-    b += text(32, 70, 'Every block starts with showing up.', 14, MUTED)
-    b += text(926, 43, '02 / CONTRIBUTION CITY', 10, MINT, 400, True, 'text-anchor="end"')
-    b += text(34, 125, 'LAST 26 WEEKS', 11, MINT, 500, True)
-    b += text(30, 180, f'{total:,}', 57, WHITE, 650)
-    b += text(34, 206, 'contributions', 14, MUTED)
-    b += text(34, 245, f'{active} active days', 13, MUTED, 400, True)
-    b += text(34, 269, f'Busiest day: {peak}', 12, MUTED, 400, True)
-    b += '<ellipse cx="578" cy="256" rx="325" ry="125" fill="url(#aura)"/>'
+    b = text(32, 37, '02 / CONTRIBUTION CITY', 11, MINT, 600, True)
+    b += text(32, 75, 'ACTIVITY, BUILT IN 3D', 25, WHITE, 700, True)
+    b += text(32, 99, 'A skyline shaped by real GitHub contributions.', 13, MUTED)
+    b += '<path d="M32 117H928" stroke="#203744"/>'
+    b += text(34, 157, 'LAST 26 WEEKS', 10, CYAN, 600, True)
+    b += text(31, 208, f'{total:,}', 49, WHITE, 700, True)
+    b += text(34, 230, 'CONTRIBUTIONS', 10, MUTED, 500, True)
+    b += '<path d="M34 252H190" stroke="#203744"/>'
+    b += text(34, 280, f'{active:02d}  ACTIVE DAYS', 11, MINT, 600, True)
+    b += text(34, 304, f'{peak:02d}  PEAK / DAY', 11, CYAN, 600, True)
+    b += '<ellipse cx="580" cy="280" rx="310" ry="120" fill="url(#aura)"/>'
     blocks = []
     for w, week in enumerate(weeks):
         for d, day in enumerate(week['contributionDays']):
-            x, y = 238 + (w + d) * 19, 306 + (d - w) * 5.2
+            x, y = 242 + (w + d) * 19, 340 + (d - w) * 5.2
             count = day['contributionCount']
-            height = 0 if not count else 7 + math.sqrt(count / max(peak, 1)) * 99
+            height = 0 if not count else 8 + math.sqrt(count / max(peak, 1)) * 98
             blocks.append((y, x, height, count, day['date']))
     for y, x, height, count, date in sorted(blocks):
         b += f'<g><title>{date}: {count} contributions</title>'
         if height:
-            b += f'<path d="M{x-18},{y-6.4-height}L{x},{y-height}V{y}L{x-18},{y-6.4}Z" fill="#108471" stroke="#155449" stroke-width=".7"/>'
-            b += f'<path d="M{x},{y-height}L{x+18},{y-6.4-height}V{y-6.4}L{x},{y}Z" fill="#16b69b" stroke="#155449" stroke-width=".7"/>'
-            for level in range(22, int(height), 22):
-                b += f'<path d="M{x-18},{y-6.4-level}L{x},{y-level}L{x+18},{y-6.4-level}" fill="none" stroke="#62efcc" opacity=".35" stroke-width=".65"/>'
-        fill, stroke = (MINT, '#b1ffe6') if count else ('#0c2b32', '#17444b')
-        b += f'<path d="M{x},{y-12.8-height}L{x+18},{y-6.4-height}L{x},{y-height}L{x-18},{y-6.4-height}Z" fill="{fill}" stroke="{stroke}" stroke-width=".75"/></g>'
-    b += '<path d="M32 363H928" stroke="#203744"/>'
-    b += text(34, 390, '26 weeks · blocks represent daily activity', 11, MUTED, 400, True)
-    b += text(925, 390, f"{days[0]['date']} → {days[-1]['date']}", 10, MINT, 400, True, 'text-anchor="end"')
-    return svg(960, 412, "Garv's contribution city", b,
+            b += f'<path d="M{x-18},{y-6.4-height}L{x},{y-height}V{y}L{x-18},{y-6.4}Z" fill="#087c79" stroke="#1b6265" stroke-width=".7"/>'
+            b += f'<path d="M{x},{y-height}L{x+18},{y-6.4-height}V{y-6.4}L{x},{y}Z" fill="#159cad" stroke="#1b6265" stroke-width=".7"/>'
+            for level in range(18, int(height), 18):
+                b += f'<path d="M{x-18},{y-6.4-level}L{x},{y-level}L{x+18},{y-6.4-level}" fill="none" stroke="#a7fff0" opacity=".38" stroke-width=".7"/>'
+        fill, stroke = ('#6afad4', '#cbfff1') if count else ('#102c39', '#24505d')
+        b += f'<path d="M{x},{y-12.8-height}L{x+18},{y-6.4-height}L{x},{y-height}L{x-18},{y-6.4-height}Z" fill="{fill}" stroke="{stroke}" stroke-width=".8"/></g>'
+    b += '<path d="M32 394H928" stroke="#203744"/>'
+    b += text(34, 420, '1 TILE = 1 DAY  /  HEIGHT = ACTIVITY', 10, MUTED, 500, True)
+    if days:
+        b += text(925, 420, f"{days[0]['date']} → {days[-1]['date']}", 10, MINT, 400, True, 'text-anchor="end"')
+    return svg(960, 442, "Garv's contribution city", b,
                f'{total} contributions across {active} active days in the last 26 weeks. Busiest day: {peak}. Each building represents real daily GitHub activity.')
 
 
