@@ -10,7 +10,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets'
 USER = 'garvpahwa007'
-MINT, CYAN, PURPLE, WHITE, MUTED = '#52f5bf', '#55cfff', '#a78bfa', '#edf6ff', '#8fa7b9'
+MINT, CYAN, PURPLE, WHITE, MUTED = '#70f5d7', '#70c9ff', '#e979c3', '#f0f4ff', '#9baeca'
 
 
 def api(path, payload=None):
@@ -65,8 +65,8 @@ def svg(w, h, title, body, description=''):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">
 <title id="title">{html.escape(title)}</title><desc id="desc">{html.escape(description or title)}</desc>
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1925"/><stop offset="1" stop-color="#060e17"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#163c48" stop-opacity=".7"/><stop offset="1" stop-color="#07111b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111629"/><stop offset="1" stop-color="#090d1c"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#294e66" stop-opacity=".7"/><stop offset="1" stop-color="#090d1c" stop-opacity="0"/></radialGradient>
 </defs>
 {rect(1, 1, w-2, h-2, 'url(#bg)', '#203744', 18)}
 {body}
@@ -121,6 +121,7 @@ def city(data):
     active = sum(d['contributionCount'] > 0 for d in days)
     peak = max((d['contributionCount'] for d in days), default=0)
     b = text(32, 37, '02 / CONTRIBUTION CITY', 11, MINT, 600, True)
+    b += text(925, 37, 'SECTOR 26  //  DATA VISUALIZATION', 10, PURPLE, 500, True, 'text-anchor="end"')
     b += text(32, 75, 'ACTIVITY, BUILT IN 3D', 25, WHITE, 700, True)
     b += text(32, 99, 'A skyline shaped by real GitHub contributions.', 13, MUTED)
     b += '<path d="M32 117H928" stroke="#203744"/>'
@@ -130,7 +131,15 @@ def city(data):
     b += '<path d="M34 252H190" stroke="#203744"/>'
     b += text(34, 280, f'{active:02d}  ACTIVE DAYS', 11, MINT, 600, True)
     b += text(34, 304, f'{peak:02d}  PEAK / DAY', 11, CYAN, 600, True)
-    b += '<ellipse cx="580" cy="280" rx="310" ry="120" fill="url(#aura)"/>'
+    b += '<ellipse cx="580" cy="280" rx="310" ry="145" fill="url(#aura)"/>'
+    # A sparse star field gives the real contribution grid a night-city setting.
+    for i in range(36):
+        sx, sy = 240 + (i * 127 % 671), 135 + (i * 83 % 165)
+        r = 1.8 if i % 7 == 0 else .9
+        b += f'<circle cx="{sx}" cy="{sy}" r="{r}" fill="{CYAN if i % 3 else PURPLE}" opacity=".5"><animate attributeName="opacity" values=".2;.8;.2" dur="{2 + i % 4}s" repeatCount="indefinite"/></circle>'
+    b += '<circle cx="861" cy="168" r="28" fill="none" stroke="#755483" stroke-width="1" opacity=".55"/>'
+    b += '<circle cx="861" cy="168" r="22" fill="#c16bb0" opacity=".10"/>'
+    b += '<circle cx="861" cy="168" r="35" fill="none" stroke="#79dbef" stroke-width="1" stroke-dasharray="14 30" opacity=".6"><animateTransform attributeName="transform" type="rotate" from="0 861 168" to="360 861 168" dur="14s" repeatCount="indefinite"/></circle>'
     blocks = []
     for w, week in enumerate(weeks):
         for d, day in enumerate(week['contributionDays']):
@@ -141,11 +150,11 @@ def city(data):
     for y, x, height, count, date in sorted(blocks):
         b += f'<g><title>{date}: {count} contributions</title>'
         if height:
-            b += f'<path d="M{x-18},{y-6.4-height}L{x},{y-height}V{y}L{x-18},{y-6.4}Z" fill="#087c79" stroke="#1b6265" stroke-width=".7"/>'
-            b += f'<path d="M{x},{y-height}L{x+18},{y-6.4-height}V{y-6.4}L{x},{y}Z" fill="#159cad" stroke="#1b6265" stroke-width=".7"/>'
+            b += f'<path d="M{x-18},{y-6.4-height}L{x},{y-height}V{y}L{x-18},{y-6.4}Z" fill="#294578" stroke="#406b99" stroke-width=".7"/>'
+            b += f'<path d="M{x},{y-height}L{x+18},{y-6.4-height}V{y-6.4}L{x},{y}Z" fill="#9b54a4" stroke="#774a8f" stroke-width=".7"/>'
             for level in range(18, int(height), 18):
-                b += f'<path d="M{x-18},{y-6.4-level}L{x},{y-level}L{x+18},{y-6.4-level}" fill="none" stroke="#a7fff0" opacity=".38" stroke-width=".7"/>'
-        fill, stroke = ('#6afad4', '#cbfff1') if count else ('#102c39', '#24505d')
+                b += f'<path d="M{x-18},{y-6.4-level}L{x},{y-level}L{x+18},{y-6.4-level}" fill="none" stroke="#ffb6e7" opacity=".38" stroke-width=".7"/>'
+        fill, stroke = ('#76f5dc', '#dcfff8') if count else ('#17253c', '#33445f')
         b += f'<path d="M{x},{y-12.8-height}L{x+18},{y-6.4-height}L{x},{y-height}L{x-18},{y-6.4-height}Z" fill="{fill}" stroke="{stroke}" stroke-width=".8"/></g>'
     b += '<path d="M32 394H928" stroke="#203744"/>'
     b += text(34, 420, '1 TILE = 1 DAY  /  HEIGHT = ACTIVITY', 10, MUTED, 500, True)
@@ -194,15 +203,26 @@ PROJECTS = [
 def project_card(project):
     slug, name, line1, line2, tag, color, number = project
     width = 470
-    b = text(22, 30, f'PROJECT / {number}', 10, color, 500, True)
-    b += text(width-28, 32, '↗', 23, color, 500, extra='text-anchor="end"')
-    b += text(22, 64, name, 24, WHITE, 650)
-    b += text(22, 93, line1, 13, MUTED)
-    b += text(22, 113, line2, 13, MUTED)
-    shape, _ = chip(22, 134, tag, color)
+    b = '<path d="M1 42H469M142 42V188" stroke="#293852"/>'
+    b += text(20, 27, f'ARCHIVE  /  {number}', 10, color, 600, True)
+    b += text(448, 27, 'OPEN ↗', 10, MUTED, 500, True, 'text-anchor="end"')
+    # Each project gets a unique geometric symbol, not a stock badge.
+    b += '<circle cx="72" cy="112" r="50" fill="#111b31" stroke="#2c425c"/>'
+    b += '<circle cx="72" cy="112" r="39" fill="none" stroke="#394967" stroke-dasharray="4 5"/>'
+    if slug == 'c-programs':
+        b += '<path d="M53 92l-16 20 16 20M91 92l16 20-16 20M78 84l-14 57" fill="none" stroke="#70d7ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    elif slug == 'selected-programs':
+        b += '<rect x="46" y="86" width="52" height="52" rx="7" fill="none" stroke="#70f5d7" stroke-width="3"/><path d="M56 101l6 5 10-11M56 123l6 5 10-11M78 102h12M78 124h12" fill="none" stroke="#70f5d7" stroke-width="3"/>'
+    elif slug == 'autocad':
+        b += '<path d="M72 82l27 15v30l-27 15-27-15V97zM45 97l27 15 27-15M72 112v30" fill="none" stroke="#ef8bcf" stroke-width="3" stroke-linejoin="round"/>'
+    else:
+        b += '<path d="M44 134V93M44 134H101M53 125l14-14 11 7 22-27" fill="none" stroke="#70c9ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="91" r="5" fill="#70f5d7"/>'
+    b += text(162, 76, name, 21, WHITE, 700)
+    b += text(162, 103, line1, 12, MUTED)
+    b += text(162, 122, line2, 12, MUTED)
+    shape, _ = chip(162, 143, tag, color)
     b += shape
-    b += text(width-29, 154, 'VIEW REPOSITORY', 9, MUTED, 400, True, 'text-anchor="end"')
-    return svg(width, 180, name, b, f'{line1} {line2}')
+    return svg(width, 188, name, b, f'{line1} {line2}')
 
 
 def render(data):
