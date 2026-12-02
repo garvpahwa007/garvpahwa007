@@ -8,7 +8,7 @@
 
 <h3><code>garvpahwa007@github ~ $ ./koi --swim</code></h3>
 
-<img src="https://raw.githubusercontent.com/sanjayxrdev/sanjayxrdev/main/koi/koi.gif" alt="Animated koi from the reference profile" width="256" />
+<img src="https://raw.githubusercontent.com/sanjayxrdev/sanjayxrdev/fd5d775d679c57e0bea7b10242c4711afd89ad3a/koi/koi.gif" alt="Animated koi from the reference profile" width="256" />
 
 </div>
 
